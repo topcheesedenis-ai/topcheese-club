@@ -16,7 +16,9 @@ function setup(saved = disabledChoice) {
     storage: { getItem: () => stored, setItem: (_, value) => { stored = value; } },
     reload: () => reloads++,
   });
-  const window = { ClubCookieConsent: manager, location: { href: 'https://example.test/club/' } };
+  const events = [];
+  const window = { ClubCookieConsent: manager, location: { href: 'https://example.test/club/' },
+    dispatchEvent: event => events.push(event.type) };
   const document = {
     scripts, referrer: 'https://example.test/',
     createElement() {
@@ -29,8 +31,8 @@ function setup(saved = disabledChoice) {
     },
     head: { appendChild: script => scripts.push(script) },
   };
-  vm.runInNewContext(code, { window, document });
-  return { manager, window, scripts, calls, stored: () => stored, reloads: () => reloads,
+  vm.runInNewContext(code, { window, document, Event });
+  return { manager, window, scripts, calls, events, stored: () => stored, reloads: () => reloads,
     load() { window.ym = (...args) => calls.push(args); scripts[0].load(); } };
 }
 
@@ -48,6 +50,7 @@ test('new visitors load Metrika by default and accepting does not initialize it 
   h.load(); h.manager.save({ analytics: true, marketing: true });
   assert.equal(h.scripts.length, 1);
   assert.equal(h.calls.length, 1);
+  assert.deepEqual(h.events, ['clubmetrikaready']);
 });
 test('analytics loads the exact supplied counter once, with every supplied option', () => {
   const h = setup(); h.manager.save({ analytics: true });

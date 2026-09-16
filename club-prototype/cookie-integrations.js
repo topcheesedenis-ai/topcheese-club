@@ -28,6 +28,7 @@
           accurateTrackBounce: true,
           trackLinks: true,
         });
+        window.dispatchEvent(new Event('clubmetrikaready'));
       }
 
       // Reuse the same library if it is already present, as in Yandex's snippet.

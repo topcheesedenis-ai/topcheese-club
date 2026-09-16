@@ -35,3 +35,33 @@
   panel.append(iframe);
   placeholder.hidden = true;
 })();
+
+// Считаем первое посещение этой страницы в браузере, а не подтверждение транзакции.
+(() => {
+  'use strict';
+  const key = 'topcheese.club-first-payment';
+  function sendOnce() {
+    if (!window.ClubCookieConsent?.isAllowed('analytics') || typeof window.ym !== 'function') return;
+    let claimed = false;
+    try {
+      if (localStorage.getItem(key)) return;
+      // Сначала сохраняем отметку: обновление страницы не должно повторять отправку.
+      // Если хранилище запрещено, не отправляем цель без защиты от повторов.
+      localStorage.setItem(key, '1');
+      claimed = true;
+      window.ym(112548973, 'reachGoal', 'club_first_payment');
+    } catch (_) {
+      if (claimed) {
+        try { localStorage.removeItem(key); } catch (_) { /* Страница остаётся доступной. */ }
+      }
+    }
+  }
+  // Подписка установлена до подключения общего счётчика в следующем скрипте.
+  window.addEventListener('clubmetrikaready', () => {
+    if (navigator.locks) {
+      navigator.locks.request(key, sendOnce).catch(() => {});
+    } else {
+      sendOnce();
+    }
+  }, { once: true });
+})();
