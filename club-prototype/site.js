@@ -431,3 +431,24 @@ if (landing) {
     });
   }
 }
+
+(() => {
+  const academy = "https://academy.topcheese.online";
+  const frame = () => document.querySelector('[data-gc-widget="month"] iframe')?.contentWindow;
+  const allowed = () => window.ClubCookieConsent?.isAllowed("analytics") === true;
+  function share(target) {
+    if (!target || target !== frame()) return;
+    const send = (id) => {
+      if (target !== frame()) return;
+      target.postMessage({ type: "club-visit", id: allowed() && /^[1-9][0-9]{9,19}$/.test(id) ? String(id) : "" }, academy);
+    };
+    try {
+      if (!allowed()) return send("");
+      if (typeof window.ym === "function") window.ym(112548973, "getClientID", send);
+    } catch { /* Получение номера визита не должно мешать покупке. */ }
+  }
+  window.addEventListener("message", (event) => {
+    if (event.origin === academy && event.data === "club-visit-request") share(event.source);
+  });
+  window.addEventListener("cookieconsentchange", () => share(frame()));
+})();
